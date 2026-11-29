@@ -597,6 +597,19 @@ look impossible but are just what a team has to do to win.
 - Best props, Prop research and Fantasy still use the quicker
   average-based `project()`; the glossary explains both.
 
+## Retractable roofs and the weather factor (2026-11-29)
+
+The schedule leaves `roof` blank for upcoming games at retractable-roof
+stadiums (Houston, Indianapolis, Arizona; Atlanta and Dallas when not listed
+as dome/closed) until the team decides. The board used to fetch the outdoor
+forecast for them, so week 12 BAL@HOU took a 20 mph wind penalty (-9% on
+every passing prop) for a game those teams play with the roof closed in bad
+weather. `RETRACTABLE` in build_board.py now treats a blank roof there as
+indoors (no forecast, cached forecasts dropped), and the game page says
+"retractable roof, closed in bad weather". Past games are unaffected: their
+roof is filled in after the game. No METHOD bump (backtests never used
+forecasts).
+
 ## Players returning from injured reserve (2026-11-23)
 
 Dre noticed Jacory Croskey-Merritt (WAS) missing before Monday's CIN game,

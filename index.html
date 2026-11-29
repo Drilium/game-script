@@ -3927,7 +3927,7 @@ function gpCard(g){
   needBoard();
   const A=g.away,H=g.home,f=isFinal(g),wx=gameWx(g),ipA=impliedPts(g,A),ipH=impliedPts(g,H);
   const fav=isNum(g.spread)?(g.spread>0?nick(H)+' −'+Math.abs(g.spread):g.spread<0?nick(A)+' −'+Math.abs(g.spread):'Pick’em'):'—';
-  const cond=g.roof==='dome'||g.roof==='closed'?{v:'Indoors',s:g.roof==='dome'?'dome':'roof closed'}:wx?{v:wx.temp+'°F',s:wx.wind+' mph wind'+(wx.pp>=40?' · '+wx.pp+'% precip':'')}:(f&&isNum(g.temp))?{v:g.temp+'°F',s:(isNum(g.wind)?g.wind+' mph wind':'')}:{v:'—',s:BD?'forecast within 7 days':'loading'};
+  const cond=g.roof==='dome'||g.roof==='closed'?{v:'Indoors',s:g.roof==='dome'?'dome':'roof closed'}:(!g.roof&&g.loc!=='Neutral'&&['ARI','ATL','DAL','HOU','IND'].includes(g.home))?{v:'Indoors',s:'retractable roof, closed in bad weather'}:wx?{v:wx.temp+'°F',s:wx.wind+' mph wind'+(wx.pp>=40?' · '+wx.pp+'% precip':'')}:(f&&isNum(g.temp))?{v:g.temp+'°F',s:(isNum(g.wind)?g.wind+' mph wind':'')}:{v:'—',s:BD?'forecast within 7 days':'loading'};
   const side=(t,home)=>{const s=TS[t]||{},pr=(D_SCRIPT&&D_SCRIPT.teams&&D_SCRIPT.teams[t])||null;
     return '<div class="gpside'+(home?' r':'')+'"><small>'+esc(TEAMS[t]?TEAMS[t][0]:t).toUpperCase()+'</small><b>'+esc(nick(t)).toUpperCase()+'</b><span>'+(home?'HOME':'AWAY')+(isNum(s.off&&s.off.ppg_plays)?' · '+s.off.ppg_plays.toFixed(0)+' PLAYS/G':'')+'</span><span class="rec"><em>'+record(t)+'</em> <em class="'+((s.ats_w||0)>=(s.ats_l||0)?'g':'b')+'">'+(s.ats_w||0)+'-'+(s.ats_l||0)+(s.ats_p?'-'+s.ats_p:'')+' ATS</em> '+(s.ov||0)+'-'+(s.un||0)+' O/U</span></div>';};
   let h='<section class="gp" aria-label="Game preview"><div class="gphd"><span>GAME SCRIPT · GAME PREVIEW</span><span>WEEK '+g.wk+' · '+esc(shortKick(g)).toUpperCase()+'</span></div>'+

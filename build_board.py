@@ -681,10 +681,16 @@ def change_reason(old, new):
 
 
 # ---------------------------------------------------------------- weather and odds (both optional, both free)
+# Retractable roofs: the schedule leaves "roof" blank until the team decides, and these
+# teams close it for wind, rain or cold, so a blank roof here is treated as indoors.
+RETRACTABLE = {"ARI", "ATL", "DAL", "HOU", "IND"}
+
+
 def fetch_weather(games, now):
     out = {}
     for g in games:
         if g.get("roof") in ("dome", "closed"): continue
+        if not g.get("roof") and g.get("loc") != "Neutral" and g["home"] in RETRACTABLE: continue
         ko = kickoff_utc(g)
         if not ko or ko < now or ko - now > timedelta(days=7): continue
         ll = NEUTRAL.get(g.get("stad")) if g.get("loc") == "Neutral" else STADIUMS.get(g["home"])
@@ -1045,6 +1051,9 @@ def build_board(data, states, allowed, now=None, odds_key=None):
         games = [g for g in ctx.games if g["wk"] == live]
         wx = dict(wb.get("weather") or {})
         wx.update(fetch_weather(games, now))
+        for g in games:  # drop forecasts cached before a game counted as indoors
+            if g.get("roof") in ("dome", "closed") or (not g.get("roof") and g.get("loc") != "Neutral" and g["home"] in RETRACTABLE):
+                wx.pop(g["id"], None)
         wb["weather"] = wx
         lines = wb.get("lines") or {}
         pulls = wb.get("line_pulls") or []
