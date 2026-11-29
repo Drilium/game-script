@@ -947,10 +947,11 @@ function derive(p){
 function nmKey(n){return String(n||'').toLowerCase().replace(/[.'\u2019]/g,'').replace(/\s+(jr|sr|ii|iii|iv|v)$/,'').trim();}
 function expQB(t,g){
   const qs=(BY_TEAM[t]||[]).filter(p=>p.p==='QB');if(!qs.length)return null;
-  const n=g?(g.home===t?g.hqb:g.aqb):null;
-  if(n){const m=qs.find(p=>nmKey(p.n)===nmKey(n));if(m)return m;}
-  const d1=qs.filter(p=>p.dc===1);if(d1.length)return d1[0];
-  return qs.slice().sort((a,b)=>((b.ss&&b.ss.att)||0)-((a.ss&&a.ss.att)||0))[0];
+  const n=g?(g.home===t?g.hqb:g.aqb):null,ok=p=>!(g&&injOut(p,g));   /* a listed starter ruled Out or Doubtful doesn't start */
+  if(n){const m=qs.find(p=>nmKey(p.n)===nmKey(n));if(m&&ok(m))return m;}
+  const live=qs.filter(ok),pool=live.length?live:qs;
+  const dc=pool.filter(p=>isNum(p.dc)).sort((a,b)=>a.dc-b.dc);if(dc.length)return dc[0];
+  return pool.slice().sort((a,b)=>((b.ss&&b.ss.att)||0)-((a.ss&&a.ss.att)||0))[0];
 }
 function benchQB(p,g){if(p.p!=='QB'||!g)return false;const s=expQB(p.t,g);return !!s&&s.id!==p.id;}
 function qualifies(p){

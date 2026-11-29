@@ -297,12 +297,14 @@ def exp_qb(ctx, t, g):
     qs = [p for p in ctx.by_team[t] if p["p"] == "QB"]
     if not qs: return None
     n = g.get("hqb") if g["home"] == t else g.get("aqb")
+    out = lambda p: (p.get("inj") or {}).get("wk") == g.get("wk") and (p.get("inj") or {}).get("st") in ("Out", "Doubtful")
     if n:
         m = next((p for p in qs if _norm_name(p["n"]) == _norm_name(n)), None)
-        if m: return m
-    d1 = [p for p in qs if p.get("dc") == 1]
-    if d1: return d1[0]
-    return max(qs, key=lambda p: (p.get("ss") or {}).get("att", 0))
+        if m and not out(m): return m          # a listed starter ruled Out or Doubtful doesn't start
+    pool = [p for p in qs if not out(p)] or qs
+    dc = sorted([p for p in pool if isinstance(p.get("dc"), int)], key=lambda p: p["dc"])
+    if dc: return dc[0]
+    return max(pool, key=lambda p: (p.get("ss") or {}).get("att", 0))
 
 
 def _ypa(ctx, p):
